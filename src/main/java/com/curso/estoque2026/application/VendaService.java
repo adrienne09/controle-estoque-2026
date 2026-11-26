@@ -18,6 +18,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import java.util.Comparator;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,13 +32,15 @@ public class VendaService {
     private final ClienteRepository clienteRepository;
     private final ColaboradorRepository colaboradorRepository;
     private final BebidaRepository bebidaRepository;
+    private final EntityManager entityManager;
 
     public VendaService(VendaRepository repository, ClienteRepository clienteRepository,
-                        ColaboradorRepository colaboradorRepository, BebidaRepository bebidaRepository) {
+                        ColaboradorRepository colaboradorRepository, BebidaRepository bebidaRepository, EntityManager entityManager) {
         this.repository = repository;
         this.clienteRepository = clienteRepository;
         this.colaboradorRepository = colaboradorRepository;
         this.bebidaRepository = bebidaRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -70,7 +75,9 @@ public class VendaService {
     public Venda finalizar(Long id) {
         Venda venda = buscarEntidade(id);
         validarParticipantes(venda.getCliente(), venda.getVendedor());
-        for (ItemVenda item : venda.getItens()) {
+        for (ItemVenda item : venda.getItens().stream()
+                .sorted(Comparator.comparing(i -> i.getBebida().getId())).toList()) {
+            entityManager.refresh(item.getBebida(), LockModeType.PESSIMISTIC_WRITE);
             if (item.getBebida().getStatus() != Status.ATIVO)
                 throw new IllegalArgumentException("Todas as bebidas da venda devem estar ativas");
             item.getBebida().retirarEstoque(item.getQuantidade());

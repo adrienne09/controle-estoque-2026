@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
 
     @Operation(summary = "Verificar se a API está no ar")
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
     @GetMapping
     public String health() {
         return "OK";

@@ -1,6 +1,9 @@
 package com.curso.estoque2026.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +15,9 @@ public class OpenApiConfig {
     @Bean
     OpenAPI estoqueOpenAPI() {
         return new OpenAPI()
+            .components(new Components().addSecuritySchemes("bearerAuth", new SecurityScheme()
+                .type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
+            .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
             .info(new Info()
                 .title("Estoque 2026 API")
                 .description("API didática de controle de estoque de bebidas: categorias, fornecedores, "

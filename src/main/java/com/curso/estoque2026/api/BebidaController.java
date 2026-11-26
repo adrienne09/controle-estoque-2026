@@ -148,7 +148,7 @@ public class BebidaController {
         return ResponseEntity.ok(mapper.toResponse(service.alterarStatus(id, request.status())));
     }
 
-    @Operation(summary = "Registrar entrada de estoque")
+    @Operation(summary = "Registrar entrada de estoque", description = "Relê e bloqueia a bebida com PESSIMISTIC_WRITE dentro da transação antes de somar o saldo.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Saldo atualizado"),
         @ApiResponse(responseCode = "400", description = "Quantidade inválida",
@@ -163,7 +163,7 @@ public class BebidaController {
         return ResponseEntity.ok(mapper.toResponse(service.receberEstoque(id, request.quantidade())));
     }
 
-    @Operation(summary = "Registrar saída de estoque")
+    @Operation(summary = "Registrar saída de estoque", description = "Relê e bloqueia a bebida com PESSIMISTIC_WRITE antes de conferir e retirar o saldo.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Saldo atualizado"),
         @ApiResponse(responseCode = "400", description = "Quantidade inválida ou saldo insuficiente",

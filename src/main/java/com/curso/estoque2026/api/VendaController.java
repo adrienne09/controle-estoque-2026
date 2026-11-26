@@ -60,7 +60,7 @@ public class VendaController {
         return mapper.toResponse(service.removerItem(vendaId, itemId));
     }
 
-    @Operation(summary = "Finalizar venda", description = "Valida toda a venda e baixa o estoque de todos os itens na mesma transação.")
+    @Operation(summary = "Finalizar venda", description = "Bloqueia e relê as bebidas por ID crescente antes de validar o saldo. A baixa é atômica: se um item falhar, toda a operação é desfeita.")
     @PostMapping("/{id}/finalizacao") public VendaResponse finalizar(@PathVariable Long id) {
         return mapper.toResponse(service.finalizar(id));
     }

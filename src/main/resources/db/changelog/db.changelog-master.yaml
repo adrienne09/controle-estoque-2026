@@ -9,3 +9,12 @@
       file: db/changelog/changes/004-unique-nome-categoria-bebida.yaml
   - include:
       file: db/changelog/changes/005-pessoas-clientes-vendas.yaml
+  - include:
+      file: changes/006-contas-acesso.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/007-sessoes-refresh-token.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/008-auditoria-protecao-autenticacao.yaml
+      relativeToChangelogFile: true

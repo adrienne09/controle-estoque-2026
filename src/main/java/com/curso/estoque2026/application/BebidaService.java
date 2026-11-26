@@ -7,6 +7,8 @@ import com.curso.estoque2026.domain.Status;
 import com.curso.estoque2026.repository.BebidaRepository;
 import com.curso.estoque2026.repository.CategoriaBebidaRepository;
 import com.curso.estoque2026.repository.FornecedorRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
@@ -23,14 +25,16 @@ public class BebidaService {
     private final BebidaRepository bebidaRepository;
     private final CategoriaBebidaRepository categoriaRepository;
     private final FornecedorRepository fornecedorRepository;
+    private final EntityManager entityManager;
 
     public BebidaService(
         BebidaRepository bebidaRepository,
         CategoriaBebidaRepository categoriaRepository,
-        FornecedorRepository fornecedorRepository) {
+        FornecedorRepository fornecedorRepository, EntityManager entityManager) {
         this.bebidaRepository = bebidaRepository;
         this.categoriaRepository = categoriaRepository;
         this.fornecedorRepository = fornecedorRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -97,6 +101,7 @@ public class BebidaService {
     @Transactional
     public Bebida receberEstoque(Long id, BigDecimal quantidade) {
         Bebida bebida = buscarEntidade(id);
+        entityManager.refresh(bebida, LockModeType.PESSIMISTIC_WRITE);
         bebida.receberEstoque(quantidade);
         return bebida;
     }
@@ -104,6 +109,7 @@ public class BebidaService {
     @Transactional
     public Bebida retirarEstoque(Long id, BigDecimal quantidade) {
         Bebida bebida = buscarEntidade(id);
+        entityManager.refresh(bebida, LockModeType.PESSIMISTIC_WRITE);
         bebida.retirarEstoque(quantidade);
         return bebida;
     }

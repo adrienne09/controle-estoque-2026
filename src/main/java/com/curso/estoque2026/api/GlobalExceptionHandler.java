@@ -4,6 +4,7 @@ import com.curso.estoque2026.api.dto.ErroResponse;
 import com.curso.estoque2026.application.RecursoDuplicadoException;
 import com.curso.estoque2026.application.RecursoEmUsoException;
 import com.curso.estoque2026.application.RecursoNaoEncontradoException;
+import com.curso.estoque2026.application.CredenciaisInvalidasException;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<ErroResponse> tratarCredenciaisInvalidas(CredenciaisInvalidasException ex) {
+        return resposta(HttpStatus.UNAUTHORIZED, "Nao autorizado", ex.getMessage());
+    }
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ErroResponse> tratarNaoEncontrado(RecursoNaoEncontradoException ex) {
