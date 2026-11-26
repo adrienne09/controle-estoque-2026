@@ -8,7 +8,7 @@ Roteiro de execução e documentação técnica da API REST para o tema **Contro
 
 1. Abra o Postman.
 2. Clique em **Import** e selecione o arquivo [postman/estoque2026.postman_collection.json](../postman/estoque2026.postman_collection.json).
-3. A coleção define a variável de ambiente:
+3. A coleção define as variáveis `baseUrl`, `adminLogin` e `adminPassword`. Preencha as duas últimas com o administrador provisionado (veja o README). Desde a Aula 13 as rotas exigem Bearer: a pasta `00 - Health e login` faz o login e salva o `accessToken` usado pela coleção inteira.
    - `baseUrl`: `http://localhost:8080`
 
 ---
@@ -17,7 +17,7 @@ Roteiro de execução e documentação técnica da API REST para o tema **Contro
 
 Execute as requisições na ordem abaixo para permitir que os scripts automáticos capturem os IDs gerados:
 
-1. **`00 - Health / Health Check`**: valida se a aplicação está ativa (`200 OK`).
+1. **`00 - Health e login`**: valida se a aplicação está ativa (`200 OK`) e faz o login do administrador, salvando o `accessToken`.
 2. **`01 - Categorias / 1.1 Cadastrar Categoria`**: cria a categoria *Refrigerantes* (`201 Created`) e armazena `categoriaId`.
 3. **`02 - Fornecedores / 2.1 Cadastrar Fornecedor`**: cria o fornecedor *Ambev Distribuidora Brasil LTDA* (`201 Created`) e armazena `fornecedorId`.
 4. **`03 - Bebidas / 3.1 Cadastrar Bebida Completa`**: associa a categoria e o fornecedor criados (`201 Created`) e armazena `bebidaId`.

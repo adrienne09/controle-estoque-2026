@@ -60,11 +60,23 @@
       "key": "categoriaExtraId",
       "value": "1",
       "type": "string"
+    },
+    {
+      "key": "adminLogin",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "00 - Health",
+      "name": "00 - Health e login",
       "item": [
         {
           "name": "Health Check",
@@ -80,6 +92,9 @@
                 "api",
                 "health"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "response": [],
@@ -119,6 +134,43 @@
               }
             }
           ]
+        },
+        {
+          "name": "Login do administrador (salva o JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Administrador autenticado com 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"senha\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/autenticacao/login"
+          }
         }
       ]
     },
@@ -1754,6 +1806,51 @@
           }
         }
       ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Login automático: se o accessToken faltar ou estiver vencido, entra como administrador antes da requisição.",
+          "const caminho = pm.request.url.getPath();",
+          "const semLogin = ['/api/autenticacao', '/api/health', '/v3/api-docs'].some(p => caminho.startsWith(p));",
+          "function expirado(token) {",
+          "    try {",
+          "        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+          "        return Date.now() / 1000 > payload.exp - 60;",
+          "    } catch (e) { return true; }",
+          "}",
+          "const token = pm.collectionVariables.get('accessToken');",
+          "if (!semLogin && (!token || expirado(token))) {",
+          "    pm.sendRequest({",
+          "        url: pm.variables.get('baseUrl') + '/api/autenticacao/login',",
+          "        method: 'POST',",
+          "        header: { 'Content-Type': 'application/json' },",
+          "        body: { mode: 'raw', raw: JSON.stringify({ login: pm.variables.get('adminLogin'), senha: pm.variables.get('adminPassword') }) }",
+          "    }, (erro, res) => {",
+          "        if (!erro && res.code === 200) {",
+          "            pm.collectionVariables.set('accessToken', res.json().accessToken);",
+          "            pm.collectionVariables.set('adminAccessToken', res.json().accessToken);",
+          "        } else {",
+          "            console.warn('Login automático falhou: confira adminLogin e adminPassword.');",
+          "        }",
+          "    });",
+          "}"
+        ]
+      }
     }
   ]
 }
